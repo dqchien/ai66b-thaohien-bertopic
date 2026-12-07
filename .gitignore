@@ -1,0 +1,24 @@
+# Python / environments
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+~$*
+.vscode/
+
+# Large outputs that main.py regenerates in a few minutes
+data/outputs/embeddings.npy
+data/outputs/topic_assignments.csv
+data/processed/*
+!data/processed/.gitkeep
+
+# Original download archive (same files as data/raw/, plus .xlsx copies)
+data/raw/original_download.zip
+
+# Earlier report drafts
+archive/drafts/

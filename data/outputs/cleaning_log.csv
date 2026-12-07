@@ -1,0 +1,6 @@
+step,rows
+Raw filtered file (Data 2),9330
+Remove empty after cleaning,9326
+Remove repeated texts,9298
+Remove texts < 5 words,8963
+Keep English texts,8881

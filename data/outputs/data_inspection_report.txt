@@ -1,0 +1,24 @@
+Dataset inspection report
+========================
+
+Dataset: unfiltered
+Number of rows: 49003
+Number of columns: 9
+Columns: type, id, subreddit, title, text, created_utc, score, num_comments, post_id
+Duplicate rows: 5112
+Missing values (preview): title=45868, num_comments=45868, post_id=3136, text=201, type=1, id=1, subreddit=1, score=1, created_utc=1
+
+Dataset: filtered
+Number of rows: 9330
+Number of columns: 10
+Columns: id, post_id, type, stakeholder_group, specific_subreddit, title, text, created_utc, score, num_comments
+Duplicate rows: 0
+Stakeholder counts: educators=6513, students=2747, parents=69, educator=1
+Missing values (preview): title=8347, num_comments=8346, post_id=984, text=54, id=0, type=0, specific_subreddit=0, stakeholder_group=0, created_utc=0, score=0
+
+Dataset: subreddits
+Number of rows: 4
+Number of columns: 3
+Columns: Stakeholder_category, Subreddits, count
+Duplicate rows: 0
+Missing values (preview): Stakeholder_category=0, Subreddits=0, count=0
