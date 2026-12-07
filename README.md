@@ -3,7 +3,7 @@
 Final project for the Data Visualisation course (National Economics University).
 The project analyses 8,881 Reddit posts and comments about generative AI in education.
 BERTopic finds the discussion topics, and a RoBERTa model estimates sentiment. Effect sizes
-compare educators and students. The IEEE-style report is in [`paper/`](paper/).
+compare educators and students. The report is in [`paper/`](paper/).
 
 **Research questions**
 
