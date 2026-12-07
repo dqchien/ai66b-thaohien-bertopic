@@ -1,0 +1,319 @@
+% ============================================================================
+%  Defence slides - How Educators and Students Discuss Generative AI on Reddit
+%  Compile with XeLaTeX:  latexmk -xelatex slides.tex
+%  (Overleaf: upload slides.tex + the figures, Menu -> Compiler -> XeLaTeX)
+%  Figures are read from ../reports/figures/ ; ~10 minutes, 13 slides.
+% ============================================================================
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usepackage{fontspec}
+\setmainfont{texgyreheros}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold,
+  ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\setsansfont{texgyreheros}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold,
+  ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\usepackage{booktabs,tabularx,array}
+\usepackage[most]{tcolorbox}
+\graphicspath{{../reports/figures/}}
+
+% ---------------------------------------------------------------- colours (as in the report template)
+\definecolor{accent}{HTML}{0E6E6B}
+\definecolor{accentsoft}{HTML}{E6F1EF}
+\definecolor{ink}{HTML}{1C2326}
+\definecolor{ink2}{HTML}{4B5558}
+\definecolor{rule}{HTML}{C8CEC8}
+\definecolor{neg}{HTML}{B23A3A}
+\definecolor{pos}{HTML}{2E7D4F}
+
+% ---------------------------------------------------------------- minimal theme
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{normal text}{fg=ink}
+\setbeamercolor{frametitle}{fg=accent}
+\setbeamercolor{structure}{fg=accent}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamertemplate{itemize item}{\color{accent}\raisebox{1pt}{\scriptsize$\blacksquare$}}
+\setbeamertemplate{itemize subitem}{\color{ink2}--}
+\setlength{\leftmargini}{1.1em}
+
+\setbeamertemplate{frametitle}{%
+  \vspace*{0.55cm}%
+  {\color{accent}\scriptsize\bfseries\MakeUppercase{\insertsection}}\par\vspace{1pt}%
+  \usebeamerfont{frametitle}\insertframetitle\par\vspace{2pt}%
+  {\color{rule}\rule{\textwidth}{0.6pt}}}
+
+\setbeamertemplate{footline}{%
+  \hspace{0.45cm}{\color{ink2}\tiny Generative AI in education on Reddit · BERTopic and sentiment}%
+  \hfill{\color{ink2}\tiny\insertframenumber\,/\,\inserttotalframenumber}\hspace{0.45cm}\vspace{0.3cm}}
+
+\newtcolorbox{keybox}[1][]{enhanced, colback=accentsoft, colframe=accent, boxrule=0pt,
+  leftrule=3pt, arc=0pt, left=6pt, right=6pt, top=3pt, bottom=3pt, fontupper=\small, before upper=\raggedright, #1}
+\newcommand{\stat}[2]{{\color{accent}\bfseries\LARGE #1}\\[-1pt]{\scriptsize\color{ink2}#2}}
+\newcommand{\muted}[1]{{\color{ink2}#1}}
+\newcommand{\src}[1]{{\color{ink2}\tiny #1}}
+
+% ============================================================================
+\begin{document}
+
+% ---------------------------------------------------------------- 1. title
+\section{Final project · Research through data visualisation}
+\begin{frame}[plain]
+  \vspace*{1.2cm}
+  {\color{accent}\small\bfseries DATA VISUALISATION · FINAL PROJECT}\par\vspace{6pt}
+  {\huge\bfseries How Educators and Students\\[2pt] Discuss Generative AI on Reddit}\par\vspace{6pt}
+  {\large\color{ink2} A BERTopic analysis of topics and sentiment}\par\vspace{18pt}
+  {\color{rule}\rule{0.55\textwidth}{0.6pt}}\par\vspace{6pt}
+  {\small Chu Vu Thao Hien}\par
+  {\footnotesize\color{ink2} Faculty of Data Science and AI · National Economics University}
+\end{frame}
+
+% ---------------------------------------------------------------- 2. motivation
+\section{Motivation}
+\begin{frame}{Why Reddit, and what we ask}
+  \begin{columns}[T]
+    \begin{column}{0.47\textwidth}
+      \begin{itemize}\setlength{\itemsep}{6pt}
+        \item Surveys use researchers' questions; \textbf{online discussions} show what people raise themselves.
+        \item Reddit communities are organised by \textbf{role}: r/Professors, r/GradSchool, r/Teachers \ldots
+        \item BERTopic groups texts by \textbf{meaning}, not by shared words.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{keybox}
+        \textbf{RQ1}\quad Which topics are discussed?\\[3pt]
+        \textbf{RQ2}\quad Do educators and students discuss different topics?\\[3pt]
+        \textbf{RQ3}\quad How does sentiment vary by group and topic?
+      \end{keybox}
+      \vspace{2pt}
+      {\footnotesize
+      \textbf{H1} topics differ by group\\
+      \textbf{H2} educators are more negative\\
+      \textbf{H3} integrity topics are more negative than tool-use topics}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------- 3. data
+\section{Data profiling \& preparation}
+\begin{frame}{From 9,330 rows to 8,881 English documents}
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      {\small\textbf{Profiling:} missing values}\par\vspace{2pt}
+      \includegraphics[width=\linewidth,height=2.8cm,keepaspectratio]{fig_A2_missing_values}\par
+      {\scriptsize\muted{Title is empty for comments only $\Rightarrow$ \textbf{not an error}}\par}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      {\small\textbf{Preparation:} what was removed}\par\vspace{2pt}
+      \includegraphics[width=\linewidth,height=2.8cm,keepaspectratio]{fig_A1_cleaning_funnel}\par
+      {\scriptsize\muted{English only: both models are English models}\par}
+    \end{column}
+  \end{columns}
+  \vspace{4pt}
+  \begin{keybox}
+    1 document = 1 post (title $+$ body) or 1 comment $\Rightarrow$
+    \textbf{966 posts · 7,915 comments}
+  \end{keybox}
+  \src{Kumarage et al., Mendeley Data, doi:10.17632/z6794ft3fs.1 · Sep 2022 -- Oct 2025}
+\end{frame}
+
+% ---------------------------------------------------------------- 4. EDA
+\section{Exploratory data analysis}
+\begin{frame}{The corpus is unbalanced in who and when}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \includegraphics[width=\linewidth]{fig_A3_top_subreddits}
+    \end{column}
+    \begin{column}{0.50\textwidth}
+      \includegraphics[width=\linewidth]{fig_B2_activity_over_time}
+    \end{column}
+  \end{columns}
+  \vspace{4pt}
+  \begin{keybox}
+    Educators 70\,\%, students 29\,\%, parents $<$\,1\,\% (66 docs, not tested) ·
+    \textbf{r/Professors alone = 35\,\%} · 55\,\% of documents from Jun--Jul 2025
+    $\Rightarrow$ likely a collection effect.
+  \end{keybox}
+\end{frame}
+
+% ---------------------------------------------------------------- 5. method
+\section{Technique}
+\begin{frame}{BERTopic: four steps, each with one job}
+  \centering
+  \includegraphics[height=4.0cm]{fig_C1_bertopic_pipeline}\par\vspace{4pt}
+  \begin{keybox}
+    Steps 1--3 decide \textbf{which documents} form a topic; step 4 only \textbf{names} it.
+    Documents outside every dense region become \textbf{outliers} instead of being forced into a topic.
+  \end{keybox}
+\end{frame}
+
+% ---------------------------------------------------------------- 6. sentiment + tests
+\begin{frame}{Sentiment and statistics}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{Sentiment} \muted{\small (RoBERTa, tweets)}
+      \begin{itemize}\small\setlength{\itemsep}{3pt}
+        \item 3 probabilities per text: neg / neu / pos
+        \item polarity $= P(\text{pos}) - P(\text{neg}) \in [-1, 1]$
+        \item checked against \textbf{60 manual labels}
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{Comparisons}
+      \begin{itemize}\small\setlength{\itemsep}{3pt}
+        \item $\chi^2$ + \textbf{Cramér's V} (effect size)
+        \item residuals $|r| > 2$: which topics differ
+        \item Mann--Whitney + rank-biserial $r$ for H3
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \vspace{8pt}
+  \begin{keybox}
+    Comments sit in 691 threads, so documents are \textbf{not independent} and $p$-values are too
+    optimistic $\Rightarrow$ we read \textbf{effect sizes}, and re-check them without r/Professors.
+  \end{keybox}
+\end{frame}
+
+% ---------------------------------------------------------------- 7. RQ1
+\section{Results}
+\begin{frame}{RQ1 · 46 topics; academic integrity is the clearest theme}
+  \begin{columns}[c]
+    \begin{column}{0.58\textwidth}
+      \includegraphics[width=\linewidth,height=5.7cm,keepaspectratio]{fig_D1_topic_frequency}
+    \end{column}
+    \begin{column}{0.40\textwidth}
+      \stat{46}{topics}\par\vspace{3pt}
+      \stat{43.1\,\%}{outliers --- not a biased subset}\par\vspace{6pt}
+      {\footnotesize\textbf{Themes}\par\vspace{1pt}
+      \textbf{Tool use:} ChatGPT, free plans, studying\\
+      \textbf{Integrity:} plagiarism, cheating, AI detectors, even \emph{em dashes}\\
+      \textbf{Writing \& assessment:} essays, grading\\
+      \textbf{Careers:} value of a degree, jobs}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------- 8. RQ2
+\begin{frame}{RQ2 · Educators and students talk about different things}
+  \begin{columns}[c]
+    \begin{column}{0.47\textwidth}
+      \includegraphics[width=\linewidth,height=5.8cm,keepaspectratio]{fig_D3_topic_residuals}
+    \end{column}
+    \begin{column}{0.50\textwidth}
+      \stat{V = 0.394}{medium effect · 0.388 without r/Professors}\par\vspace{8pt}
+      {\small
+      \textbf{Educators:} AI's role in school, essays, online classes, jobs\\[3pt]
+      \textbf{Students:} using ChatGPT, board exams, free subscriptions, medicine}\par\vspace{6pt}
+      \begin{keybox}
+        \textbf{H1 supported} --- but labels come from subreddits, so
+        role and community are partly confounded.
+      \end{keybox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------- 9. RQ3
+\begin{frame}{RQ3 · Sentiment depends on the topic, not the group}
+  \begin{columns}[T]
+    \begin{column}{0.50\textwidth}
+      \includegraphics[width=\linewidth,height=5.8cm,keepaspectratio]{fig_D5_sentiment_by_topic}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{By group} \quad {\color{accent}\bfseries V = 0.045}\par
+      {\small Negative: 38.9\,\% educators, 36.2\,\% students\\
+      $\Rightarrow$ \textbf{H2 not supported}}\par\vspace{6pt}
+      \textbf{By topic: integrity vs.\ tool use}\par\vspace{1pt}
+      {\footnotesize
+      \begin{tabular}{@{}lrr@{}}
+        \toprule
+                      & Integrity & Tool use \\ \midrule
+        Documents     & 432 & 423 \\
+        Mean polarity & {\color{neg}\textminus0.39} & {\color{pos}+0.21} \\
+        Negative      & 52\,\% & 19\,\% \\ \bottomrule
+      \end{tabular}}\par\vspace{3pt}
+      {\color{accent}\bfseries r = 0.60} {\small (large) $\Rightarrow$ \textbf{H3 supported}}\par
+      {\scriptsize\muted{Groups chosen after the topics were known.}}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------- 10. topic validation
+\section{Model validation}
+\begin{frame}{Is the topic model stable?}
+  \begin{columns}[c]
+    \begin{column}{0.45\textwidth}
+      \includegraphics[width=\linewidth,height=5.2cm,keepaspectratio]{fig_E1_umap_topic_map}
+      \src{Large topics occupy separate regions; outliers lie between them.}
+    \end{column}
+    \begin{column}{0.52\textwidth}
+      {\small Only \texttt{min\_cluster\_size} varied; everything else fixed.}\par\vspace{4pt}
+      {\small
+      \begin{tabular}{@{}rrrr@{}}
+        \toprule
+        Min.\ size & Topics & Outliers & Largest topic \\ \midrule
+        15  & 71 & 46\,\% & 5\,\% \\
+        \textbf{25} & \textbf{46} & \textbf{43\,\%} & \textbf{8\,\%} \\
+        50  & 5  & 1\,\%  & {\color{neg}\bfseries 92\,\%} \\
+        100 & 2  & 1\,\%  & {\color{neg}\bfseries 93\,\%} \\ \bottomrule
+      \end{tabular}}\par\vspace{6pt}
+      \begin{keybox}
+        Fewer outliers is \textbf{not} better: at $\geq$\,50 the one-subject corpus
+        collapses into one cluster. This is why our first run failed.
+      \end{keybox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------- 11. sentiment validation
+\begin{frame}{Can we trust the sentiment labels?}
+  \begin{columns}[c]
+    \begin{column}{0.48\textwidth}
+      {\small\textbf{Model vs.\ manual labels} (60 documents)}\par\vspace{4pt}
+      {\small
+      \begin{tabular}{@{}lccc@{}}
+        \toprule
+        Manual $\backslash$ model & Neg & Neu & Pos \\ \midrule
+        Negative & \textbf{10} & 0 & 0 \\
+        Neutral  & {\color{neg}\bfseries 8} & \textbf{16} & 4 \\
+        Positive & 2 & 4 & \textbf{16} \\ \midrule
+        Precision & {\color{neg}0.50} & 0.80 & 0.80 \\ \bottomrule
+      \end{tabular}}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \stat{0.70}{accuracy}\par\vspace{4pt}
+      \stat{$\kappa$ = 0.55}{moderate agreement}\par\vspace{8pt}
+      \begin{keybox}
+        The model \textbf{over-predicts negative}: calm criticism is read as negative.
+        Negative shares are an upper bound; group comparisons are less affected.
+      \end{keybox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------- 13. conclusion
+\section{Conclusion}
+\begin{frame}{Summary}
+  \vspace*{2pt}% (a {group} right after the title would be read as a subtitle)
+  {\small
+  \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llll@{}}
+    \toprule
+    \textbf{Question} & \textbf{Answered by} & \textbf{Outcome} & \textbf{Evidence} \\ \midrule
+    RQ1 · Topics          & descriptive                 & Answered                   & 46 topics \\
+    RQ2 · Topics by group & H1: topics differ           & {\color{pos}Supported}     & V = 0.394 \\
+    RQ3 · Sentiment       & H2: educators more negative & {\color{neg}Not supported} & V = 0.045 \\
+                          & H3: integrity more negative & {\color{pos}Supported}     & r = 0.60 \\ \bottomrule
+  \end{tabular*}}\par\vspace{10pt}
+  \begin{keybox}
+    Negativity depends more on \textbf{what} is discussed than on \textbf{who} speaks.
+  \end{keybox}
+  \vspace{4pt}
+  {\scriptsize\textbf{Limitations:}\ \muted{Reddit only (r/Professors = 35\,\%) · role confounded with community ·
+  optimistic $p$-values · 43\,\% in no topic · sentiment checked on 60 docs · associations, not causes}}
+\end{frame}
+
+% ---------------------------------------------------------------- 14. thanks
+\begin{frame}[plain]
+  \centering\vspace*{2.2cm}
+  {\Huge\bfseries\color{accent} Thank you}\par\vspace{8pt}
+  {\large\color{ink2} Questions?}\par\vspace{24pt}
+  {\footnotesize\color{ink2} Code, data and report: \texttt{github.com/dqchien/ai66b-thaohien-bertopic}}
+\end{frame}
+
+\end{document}
